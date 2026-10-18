@@ -3,162 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#fff4fb">
+<meta name="theme-color" content="#ffeef8">
 <title>单词游乐园</title>
 <style>
 :root{
-  --pink:#ff8fc7;--pink-d:#e9679f;--pink-l:#ffe6f3;--purple:#a78bfa;--purple-d:#8166e8;--purple-l:#efe9ff;
-  --yellow:#ffd166;--yellow-d:#e8b23d;--yellow-l:#fff6dc;--mint:#6fdcbc;--mint-d:#3fbf99;--mint-l:#e0f8f0;
-  --blue:#7cc4ff;--blue-d:#4fa6e8;--blue-l:#e5f4ff;--red:#ff6b81;--red-l:#ffe6ea;--green:#6fcf3f;--green-l:#e9f9dd;
-  --ink:#4a3d55;--mute:#a497b0;--line:#f0e0ee;--bg:#fff4fb;
+  --pink:#ff7eb9;--pink-d:#e45a9a;--pink-l:#ffe4f1;--purple:#9d7bff;--purple-d:#7557e6;--purple-l:#efe8ff;
+  --yellow:#ffcb47;--yellow-d:#e5a920;--yellow-l:#fff4d6;--mint:#4fd6ae;--mint-d:#2fb58d;--mint-l:#dcf7ee;
+  --blue:#6cbcff;--blue-d:#3f9ae6;--blue-l:#e2f2ff;--red:#ff5d78;--red-l:#ffe4e9;--green:#5ccc3a;--green-l:#e6f8db;
+  --ink:#4a3c58;--mute:#a294b0;--line:#f2dcec;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
 html,body{margin:0;height:100%}
-body{background:linear-gradient(180deg,#fff4fb 0%,#f2f0ff 100%) fixed;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:700;overflow-x:hidden}
-#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+body{background:linear-gradient(160deg,#ffeef8 0%,#f1ecff 55%,#e6f4ff 100%) fixed;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:700;overflow-x:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg span{position:absolute;opacity:.35;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative;z-index:1}
 #app>*{min-width:0;width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.pt{position:absolute;font-size:22px;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+.bigtxt{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:40px;font-weight:900;color:#fff;white-space:nowrap;
+  -webkit-text-stroke:2px var(--pink-d);text-shadow:0 4px 0 var(--pink-d),0 8px 20px rgba(228,90,154,.4);animation:bigt 1.1s forwards}
+@keyframes bigt{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .pad{padding:16px}
-.btn{width:100%;padding:14px;border-radius:18px;font-size:18px;font-weight:900;color:#fff;background:var(--pink);box-shadow:0 4px 0 var(--pink-d);letter-spacing:1px}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-d)}
-.btn.purple{background:var(--purple);box-shadow:0 4px 0 var(--purple-d)}
-.btn.mint{background:var(--mint);box-shadow:0 4px 0 var(--mint-d)}
+.btn{width:100%;padding:15px;border-radius:20px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ff9ccb,var(--pink));box-shadow:0 5px 0 var(--pink-d),0 8px 18px rgba(255,126,185,.35);letter-spacing:1px;transition:transform .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pink-d)}
+.btn.purple{background:linear-gradient(180deg,#b8a0ff,var(--purple));box-shadow:0 5px 0 var(--purple-d),0 8px 18px rgba(157,123,255,.35)}
+.btn.mint{background:linear-gradient(180deg,#7be6c6,var(--mint));box-shadow:0 5px 0 var(--mint-d),0 8px 18px rgba(79,214,174,.35)}
+.btn.yellow{background:linear-gradient(180deg,#ffdc7a,var(--yellow));box-shadow:0 5px 0 var(--yellow-d);color:#8a5b00}
 .btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
-.icon{font-size:22px;width:42px;height:42px;border-radius:12px;flex:none}
-.icon:active{background:var(--pink-l)}
+.btn.sm{padding:9px 14px;font-size:15px;width:auto;border-radius:14px}
+.icon{font-size:22px;width:42px;height:42px;border-radius:14px;flex:none;background:rgba(255,255,255,.7)}
+.icon:active{transform:scale(.92)}
 .chip{background:#fff;border:2px solid var(--line);border-radius:99px;padding:5px 12px;font-size:15px;white-space:nowrap}
+.coin{background:linear-gradient(180deg,#fff7dc,#ffe9a6);border-color:#ffd970;color:#9a6a00}
 
 /* home */
 .top{display:flex;align-items:center;gap:8px}
-.logo{font-size:22px;font-weight:900;flex:1;color:var(--pink-d)}
-.welcome{display:flex;align-items:center;gap:10px;margin:14px 0}
-.cat{font-size:64px;line-height:1;animation:hop 2.4s ease-in-out infinite}
-@keyframes hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-10px)}90%{transform:translateY(0)}}
-.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.5;flex:1}
+.logo{font-size:23px;font-weight:900;flex:1;background:linear-gradient(90deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+.pet{font-size:68px;line-height:1;animation:hop 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(157,123,255,.25));cursor:pointer}
+@keyframes hop{0%,65%,100%{transform:translateY(0) scale(1)}75%{transform:translateY(-14px) scale(1.05,.95)}85%{transform:translateY(0) scale(1.08,.92)}92%{transform:scale(.97,1.03)}}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 14px;font-size:15px;line-height:1.5;flex:1;box-shadow:0 4px 0 var(--line)}
 .bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
-.themes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.task{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fff8e1,#fff);border:2px solid #ffe6a3;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 #ffe6a3}
+.task .tx{flex:1}
+.task small{color:var(--mute);font-size:13px;display:block;margin-bottom:6px}
+.tbar{height:10px;background:#fff0c2;border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),#ff9f43);border-radius:99px}
+.themes{display:flex;gap:8px;overflow-x:auto;padding:14px 0 8px;scrollbar-width:none}
 .themes::-webkit-scrollbar{display:none}
-.themes button.on{background:var(--pink);border-color:var(--pink);color:#fff}
-.games{display:grid;gap:14px;margin-top:8px}
-.game{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 5px 0 var(--line)}
-.game:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
-.game .ic{font-size:40px;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;flex:none}
-.game b{font-size:19px;display:block}
+.themes button.on{background:linear-gradient(180deg,#ff9ccb,var(--pink));border-color:var(--pink);color:#fff}
+.games{display:grid;gap:14px;margin-top:6px}
+.game{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:24px;padding:16px 52px 16px 16px;box-shadow:0 6px 0 var(--line)}
+.game:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.game .ic{font-size:42px;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.game b{font-size:20px;display:block}
 .game small{color:var(--mute);font-size:13px;display:block;margin-top:3px;line-height:1.4}
 .game .best{color:var(--pink-d)}
-.missbtn{margin-top:16px}
+.game::after{content:"▶";position:absolute;right:16px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);font-size:12px;display:grid;place-items:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 
-/* overlay */
-.ov{position:fixed;inset:0;background:rgba(74,61,85,.4);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;animation:fade .2s}
+/* overlay & sheet */
+.ov{position:fixed;inset:0;background:rgba(74,60,88,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.ovc{background:#fff;border-radius:26px;padding:22px 18px;width:100%;max-width:420px;text-align:center;max-height:88vh;overflow:auto;animation:pop .25s}
-@keyframes pop{from{transform:scale(.9)}}
-.ovc .big{font-size:64px;line-height:1.1}
-.ovc h2{margin:8px 0 4px;font-size:24px;color:var(--pink-d)}
-.ovc p{color:var(--mute);margin:4px 0 14px;line-height:1.5}
+.ovc{background:#fff;border-radius:28px;padding:22px 18px;width:100%;max-width:420px;text-align:center;max-height:90vh;overflow:auto;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+.ovc .big{font-size:66px;line-height:1.1}
+.ovc h2{margin:8px 0 4px;font-size:25px;color:var(--pink-d)}
+.ovc p{color:var(--mute);margin:4px 0 12px;line-height:1.5;font-size:15px}
 .ovc .btn{margin-top:10px}
+.stars{font-size:38px;letter-spacing:4px;margin:4px 0}
+.stars span{display:inline-block;animation:starpop .5s backwards}
+.stars span:nth-child(2){animation-delay:.2s}.stars span:nth-child(3){animation-delay:.4s}
+@keyframes starpop{from{transform:scale(0) rotate(-90deg)}}
 .stats{display:flex;gap:8px;margin:10px 0}
-.stat{flex:1;background:var(--yellow-l);border-radius:14px;padding:8px 4px}
+.stat{flex:1;background:var(--yellow-l);border-radius:16px;padding:8px 4px}
 .stat small{display:block;color:var(--mute);font-size:12px}
 .stat b{font-size:20px}
 .wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .wl button{background:var(--pink-l);border-radius:99px;padding:5px 10px;font-size:14px}
 .modes{display:grid;gap:10px;margin-top:6px}
-.mode{border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;background:#fff}
+.mode{border:2px solid var(--line);border-radius:18px;padding:13px 14px;text-align:left;background:#fff;display:flex;align-items:center;gap:12px}
+.mode .e{font-size:30px}
 .mode b{display:block;font-size:17px}
 .mode small{color:var(--mute)}
 .mode.on{border-color:var(--pink);background:var(--pink-l)}
-
-/* rain */
-.rain{height:100vh;height:100dvh;display:flex;flex-direction:column}
-.gtop{display:flex;align-items:center;gap:8px;padding:10px 12px}
-.gtop .sp{flex:1}
-.sky{flex:1;position:relative;overflow:hidden;margin:0 12px;border-radius:24px;background:linear-gradient(180deg,#e6f2ff 0%,#fff0f8 100%);border:2px solid #fff}
-.sky::after{content:"🌷🌼🌷🌸🌼🌷🌸🌼🌷🌸";position:absolute;left:0;right:0;bottom:-4px;text-align:center;font-size:22px;letter-spacing:4px;white-space:nowrap;overflow:hidden}
-.drop{position:absolute;left:0;top:0;background:#fff;border:2px solid var(--blue);border-radius:18px;padding:6px 12px;text-align:center;box-shadow:0 3px 0 var(--blue);white-space:nowrap;will-change:transform}
-.drop::before{content:"☁️";position:absolute;top:-16px;left:50%;margin-left:-11px;font-size:18px}
-.drop b{font-size:19px;display:block;letter-spacing:.5px}
-.drop small{font-size:13px;color:var(--mute);display:block;letter-spacing:2px}
-.drop i{font-style:normal;color:var(--pink-d)}
-.drop.hot{border-color:var(--pink);box-shadow:0 3px 0 var(--pink)}
-.drop.boom{animation:boom .3s forwards}
-@keyframes boom{to{opacity:0;scale:1.6}}
-.typebar{padding:10px 12px 14px}
-.typebar input{width:100%;font:inherit;font-size:22px;padding:12px 16px;border-radius:18px;border:3px solid var(--pink);outline:none;background:#fff;color:var(--ink);text-align:center;letter-spacing:2px}
-.typebar input.bad{border-color:var(--red);animation:shake .25s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font-size:15px;white-space:nowrap;animation:fadeout 1.6s forwards;z-index:5}
-@keyframes fadeout{0%,70%{opacity:1}100%{opacity:0}}
-.plus{position:absolute;color:var(--pink-d);font-size:20px;font-weight:900;animation:rise .7s forwards;pointer-events:none}
-@keyframes rise{to{transform:translateY(-40px);opacity:0}}
-
-/* memory */
-.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 12px 16px}
-.mc{display:block;width:100%;aspect-ratio:3/3.4;perspective:600px;padding:0}
-.mc .in{display:block;position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
-.mc.open .in,.mc.done .in{transform:rotateY(180deg)}
-.mc .f{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;text-align:center;font-size:17px;line-height:1.3;word-break:break-word}
-.mc .back{background:repeating-linear-gradient(45deg,var(--purple) 0 10px,#b9a2ff 10px 20px);box-shadow:0 4px 0 var(--purple-d);font-size:34px}
-.mc .front{transform:rotateY(180deg);background:#fff;border:3px solid var(--blue);box-shadow:0 4px 0 var(--blue)}
-.mc .front.cn{border-color:var(--pink);box-shadow:0 4px 0 var(--pink)}
-.mc.done .front{background:var(--green-l);border-color:var(--green);box-shadow:0 4px 0 var(--green)}
-.mc.bad .front{background:var(--red-l);animation:shake .3s}
-
-/* adventure map */
-.map{padding:8px 16px 30px;display:flex;flex-direction:column-reverse;gap:14px}
-.node{display:flex;align-items:center;gap:12px;width:78%;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 4px 0 var(--line);text-align:left}
-.node:nth-child(even){align-self:flex-end}
-.node .m{font-size:36px;width:56px;height:56px;border-radius:18px;background:var(--mint-l);display:grid;place-items:center;flex:none}
-.node b{display:block;font-size:16px}
-.node small{color:var(--mute);font-size:13px}
-.node.lock{opacity:.5}
-.node.lock .m{background:#eee;filter:grayscale(1)}
-.node.cur{border-color:var(--pink);box-shadow:0 4px 0 var(--pink);animation:glow 1.5s infinite}
-@keyframes glow{50%{transform:scale(1.03)}}
-.node.clear .m{background:var(--yellow-l)}
-
-/* battle */
-.battle{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-.arena{margin:0 12px;border-radius:24px;background:linear-gradient(180deg,#dff1ff,#e9fbef);padding:18px 12px 12px;display:flex;justify-content:space-around;align-items:flex-end;position:relative;min-height:190px}
-.fighter{text-align:center;position:relative;width:42%}
-.fighter .emo{font-size:72px;line-height:1;display:inline-block}
-.hero .emo{transform:scaleX(-1)}
-.fighter .nm{font-size:13px;color:var(--mute);margin-top:4px}
-.hpbar{height:12px;background:#fff;border-radius:99px;overflow:hidden;margin-top:6px;border:2px solid #fff}
-.hpbar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .3s}
-.hearts{font-size:15px;margin-top:6px;letter-spacing:1px}
-.atk-r{animation:atkr .45s}
-@keyframes atkr{40%{transform:translateX(60px) scaleX(-1)}}
-.atk-l{animation:atkl .45s}
-@keyframes atkl{40%{transform:translateX(-60px)}}
-.hero .atk-r{animation:atkr .45s}
-.hit{animation:hit .45s}
-@keyframes hit{20%,60%{opacity:.3}40%{transform:translateX(6px)}80%{transform:translateX(-6px)}}
-.dmg{position:absolute;top:-6px;left:50%;color:var(--red);font-size:24px;font-weight:900;animation:rise .8s forwards}
-.combo{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px}
-.qbox{padding:16px 12px}
-.qp{font-size:15px;color:var(--mute);margin-bottom:6px}
-.qw{font-size:28px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.qw .spk{font-size:22px;background:var(--blue);color:#fff;border-radius:14px;width:46px;height:46px;box-shadow:0 3px 0 var(--blue-d)}
-.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.qo{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 8px;font-size:18px;box-shadow:0 3px 0 var(--line);min-height:62px}
-.qo.right{background:var(--green-l);border-color:var(--green);box-shadow:0 3px 0 var(--green)}
-.qo.wrong{background:var(--red-l);border-color:var(--red);box-shadow:0 3px 0 var(--red)}
-.qinfo{text-align:center;margin-top:12px;min-height:24px;color:var(--red);font-size:16px}
-
-/* sheet */
-.sheet{position:fixed;inset:0;background:rgba(74,61,85,.35);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet .in{background:var(--bg);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 28px}
+.sheet{position:fixed;inset:0;background:rgba(74,60,88,.4);display:flex;align-items:flex-end;justify-content:center;z-index:30;animation:fade .2s}
+.sheet .in{background:#fff8fc;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 16px 28px;animation:up .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes up{from{transform:translateY(60px)}}
 .sheet h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
 .wrow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
 .wrow .w{flex:1}
 .wrow .w small{display:block;color:var(--mute);font-size:13px}
 .wrow .n{color:var(--red);font-size:13px}
 .empty{text-align:center;color:var(--mute);padding:30px 0}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pcard{background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 6px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.pcard .e{font-size:44px;display:block;line-height:1.2}
+.pcard b{display:block;font-size:14px;margin:2px 0 6px}
+.pcard .tag{display:inline-block;font-size:12px;border-radius:99px;padding:3px 10px;background:var(--yellow-l);color:#9a6a00}
+.pcard.lock .e{filter:grayscale(1) brightness(1.1);opacity:.55}
+.pcard.on{border-color:var(--pink);background:var(--pink-l);box-shadow:0 4px 0 var(--pink)}
+.pcard.on .tag{background:var(--pink);color:#fff}
+.pcard.own .tag{background:var(--mint-l);color:var(--mint-d)}
+
+/* game top bar */
+.gtop{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.gtop .sp{flex:1}
+.combo-chip{background:linear-gradient(180deg,#ffdc7a,var(--yellow));color:#8a5b00;border-radius:99px;padding:4px 12px;font-size:15px;transition:transform .15s}
+.combo-chip.bump{transform:scale(1.3)}
+
+/* rain */
+.rain{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.sky{flex:1;position:relative;overflow:hidden;margin:0 12px;border-radius:26px;background:linear-gradient(180deg,#d9ecff 0%,#f7e9ff 60%,#ffe9f4 100%);border:3px solid #fff;box-shadow:inset 0 0 30px rgba(255,255,255,.8);transition:background .4s}
+.sky.frozen{background:linear-gradient(180deg,#c8f0ff,#e6fbff)}
+.sky .ground{position:absolute;left:0;right:0;bottom:0;height:38px;background:linear-gradient(180deg,#b8f0c8,#8fe0a8);border-radius:50% 50% 0 0/24px 24px 0 0;text-align:center;font-size:20px;letter-spacing:6px;padding-top:6px;white-space:nowrap;overflow:hidden}
+.sky .wave{position:absolute;right:10px;top:8px;font-size:13px;color:var(--mute);background:rgba(255,255,255,.7);border-radius:99px;padding:3px 10px}
+.drop{position:absolute;left:0;top:0;background:#fff;border:3px solid var(--blue);border-radius:20px;padding:6px 13px 7px;text-align:center;box-shadow:0 4px 0 var(--blue),0 6px 12px rgba(108,188,255,.3);white-space:nowrap;will-change:transform}
+.drop::after{content:"";position:absolute;left:50%;bottom:-11px;width:2px;height:9px;background:var(--blue);margin-left:-1px}
+.drop b{font-size:19px;display:block;letter-spacing:.5px}
+.drop small{font-size:13px;color:var(--mute);display:block;letter-spacing:2px}
+.drop i{font-style:normal;color:var(--pink-d)}
+.drop .ic{position:absolute;top:-14px;left:-10px;font-size:20px}
+.drop.hot{border-color:var(--pink);box-shadow:0 4px 0 var(--pink),0 0 0 4px rgba(255,126,185,.25)}
+.drop.danger{animation:dang .5s infinite alternate}
+@keyframes dang{to{box-shadow:0 4px 0 var(--red),0 0 0 6px rgba(255,93,120,.3);border-color:var(--red)}}
+.drop.special{background:linear-gradient(180deg,#fffbe6,#fff0b8);border-color:var(--yellow);box-shadow:0 4px 0 var(--yellow-d),0 0 14px rgba(255,203,71,.7)}
+.drop.boom{animation:boom .3s forwards}
+@keyframes boom{to{opacity:0;transform:var(--t) scale(1.7)}}
+.typebar{padding:10px 12px 14px}
+.typebar input{width:100%;font:inherit;font-size:22px;padding:13px 16px;border-radius:20px;border:3px solid var(--pink);outline:none;background:#fff;color:var(--ink);text-align:center;letter-spacing:2px;box-shadow:0 4px 0 var(--pink-l)}
+.typebar input.bad{border-color:var(--red);animation:shk .25s}
+.toast{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font-size:15px;white-space:nowrap;animation:fadeout 1.8s forwards;z-index:5}
+@keyframes fadeout{0%,70%{opacity:1}100%{opacity:0}}
+.plus{position:absolute;color:var(--pink-d);font-size:22px;font-weight:900;animation:rise .8s forwards;pointer-events:none;-webkit-text-stroke:1px #fff}
+@keyframes rise{to{transform:translateY(-46px);opacity:0}}
+
+/* memory */
+.mgrid{display:grid;gap:10px;padding:8px 12px 12px}
+.mc{display:block;width:100%;aspect-ratio:3/3.6;perspective:700px;padding:0}
+.mc .in{display:block;position:relative;width:100%;height:100%;transition:transform .4s cubic-bezier(.3,1.5,.5,1);transform-style:preserve-3d}
+.mc.open .in,.mc.done .in{transform:rotateY(180deg)}
+.mc .f{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;text-align:center;font-size:17px;line-height:1.25;word-break:break-word}
+.mgrid.c4 .mc .f{font-size:14px}
+.mc .back{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5) 0 12%,transparent 13%),linear-gradient(135deg,#b49bff,#ff9ccb);box-shadow:0 5px 0 var(--purple-d);font-size:30px}
+.mc .back::after{content:"";position:absolute;inset:6px;border:2px dashed rgba(255,255,255,.6);border-radius:13px}
+.mc .front{transform:rotateY(180deg);background:#fff;border:3px solid var(--blue);box-shadow:0 5px 0 var(--blue)}
+.mc .front.cn{border-color:var(--pink);box-shadow:0 5px 0 var(--pink)}
+.mc.done .front{background:var(--green-l);border-color:var(--green);box-shadow:0 5px 0 var(--green)}
+.mc.done{animation:jump .4s}
+@keyframes jump{50%{transform:translateY(-10px) scale(1.06)}}
+.mc.bad .front{background:var(--red-l);animation:shk .3s}
+
+/* adventure map */
+.map{padding:8px 16px 30px;display:flex;flex-direction:column-reverse;gap:14px;position:relative}
+.node{display:flex;align-items:center;gap:12px;width:80%;background:#fff;border:2px solid var(--line);border-radius:24px;padding:12px;box-shadow:0 5px 0 var(--line);text-align:left}
+.node:nth-child(even){align-self:flex-end}
+.node .m{font-size:36px;width:58px;height:58px;border-radius:18px;background:var(--mint-l);display:grid;place-items:center;flex:none}
+.node b{display:block;font-size:16px}
+.node small{color:var(--mute);font-size:13px}
+.node .st{font-size:14px;letter-spacing:1px}
+.node.lock{opacity:.5}
+.node.lock .m{background:#eee}
+.node.cur{border-color:var(--pink);box-shadow:0 5px 0 var(--pink);animation:glow 1.4s infinite}
+@keyframes glow{50%{transform:scale(1.04)}}
+.node.boss .m{background:linear-gradient(135deg,#ffe0e6,#ffd2a8)}
+
+/* battle */
+.battle{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.arena{margin:0 12px;border-radius:26px;background:linear-gradient(180deg,#cfeaff 0%,#e8f6ff 55%,#c9f0d5 56%,#b5e8c4 100%);padding:18px 12px 14px;display:flex;justify-content:space-around;align-items:flex-end;position:relative;min-height:200px;overflow:hidden;border:3px solid #fff}
+.arena.bossbg{background:linear-gradient(180deg,#ffd6e0 0%,#ffeede 55%,#e9d6ff 56%,#d9c4ff 100%)}
+.fighter{text-align:center;position:relative;width:42%}
+.fighter .emo{font-size:76px;line-height:1;display:inline-block}
+.fighter .bob{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+.mon .bob{animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero .emo{transform:scaleX(-1)}
+.boss .emo{font-size:96px}
+.fighter .nm{font-size:13px;color:var(--ink);opacity:.6;margin-top:4px}
+.hpbar{height:14px;background:rgba(255,255,255,.8);border-radius:99px;overflow:hidden;margin-top:6px;border:2px solid #fff}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a9c,var(--red));border-radius:99px;transition:width .35s}
+.hearts{font-size:15px;margin-top:6px;letter-spacing:1px}
+.atk-r{animation:atkr .45s}
+@keyframes atkr{40%{transform:translateX(50px) scaleX(-1) rotate(-12deg)}}
+.atk-l{animation:atkl .45s}
+@keyframes atkl{40%{transform:translateX(-50px) rotate(12deg)}}
+.hit{animation:hit .5s}
+@keyframes hit{15%,55%{opacity:.25;filter:brightness(2)}35%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.hero .emo.hit{animation:hith .5s}
+@keyframes hith{0%,100%{transform:scaleX(-1)}15%,55%{opacity:.25;filter:brightness(2)}35%{transform:translateX(-8px) scaleX(-1)}75%{transform:translateX(8px) scaleX(-1)}}
+.shot{position:absolute;bottom:60px;font-size:34px;transition:transform .28s ease-in;z-index:3}
+.dmg{position:absolute;top:-8px;left:50%;color:var(--red);font-size:28px;font-weight:900;animation:rise .9s forwards;-webkit-text-stroke:1.5px #fff}
+.qbox{padding:14px 12px}
+.tline{height:8px;background:#f1e6f0;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.tline i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--yellow),var(--red));border-radius:99px;transform-origin:left}
+.qp{font-size:15px;color:var(--mute);margin-bottom:6px}
+.qw{font-size:30px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qw .spk{font-size:22px;background:linear-gradient(180deg,#9ad0ff,var(--blue));color:#fff;border-radius:14px;width:48px;height:48px;box-shadow:0 4px 0 var(--blue-d)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qo{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 8px;font-size:18px;box-shadow:0 4px 0 var(--line);min-height:64px;transition:transform .06s}
+.qo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.qo.right{background:var(--green-l);border-color:var(--green);box-shadow:0 4px 0 var(--green)}
+.qo.wrong{background:var(--red-l);border-color:var(--red);box-shadow:0 4px 0 var(--red);animation:shk .3s}
+.qinfo{text-align:center;margin-top:12px;min-height:24px;color:var(--red);font-size:16px}
 </style>
 </head>
 <body>
+<div id="bg"></div>
 <div id="app"></div>
+<div id="fx"></div>
 <script>
 /* ===== 词库：每个主题一行，格式 英文:中文，用 | 隔开 ===== */
 const THEMES = [
@@ -171,28 +230,36 @@ const THEMES = [
   {id:'sky', name:'天气', icon:'☀️', w:'sunny:晴朗的|rainy:下雨的|cloudy:多云的|windy:刮风的|snow:雪|hot:热的|cold:冷的|umbrella:雨伞|weather:天气|warm:温暖的'},
   {id:'time', name:'时间', icon:'⏰', w:'today:今天|tomorrow:明天|yesterday:昨天|morning:早上|evening:晚上|weekend:周末|minute:分钟|hour:小时|week:星期|month:月'},
 ];
-const ALL = THEMES.flatMap(t => t.w.split('|').map(p => { const [en,cn] = p.split(':'); return {en, cn, t:t.id}; }));
-const MONSTERS = [['🐸','呱呱蛙'],['🐌','慢吞吞蜗牛'],['🐝','嗡嗡蜂'],['👻','小幽灵'],['🦇','夜蝙蝠'],['🐙','八爪怪'],['🦂','蝎子王'],['🐊','大嘴鳄'],['👾','外星怪'],['🐲','龙王']];
+const ALL = THEMES.flatMap(t => t.w.split('|').map(p => { const [en,cn] = p.split(':'); return {en, cn, t:t.id, icon:t.icon}; }));
+const MONSTERS = [['🐸','呱呱蛙'],['🐌','慢吞吞蜗牛'],['🐝','嗡嗡蜂'],['👻','小幽灵'],['🦖','暴躁恐龙',1],['🦇','夜蝙蝠'],['🐙','八爪怪'],['🦂','蝎子王'],['👾','外星怪'],['🐲','龙王',1]];
+const PETS = [
+  {id:'cat', e:'🐱', n:'喵喵', p:0}, {id:'dog', e:'🐶', n:'汪汪', p:40}, {id:'bunny', e:'🐰', n:'兔兔', p:80},
+  {id:'panda', e:'🐼', n:'团团', p:120}, {id:'fox', e:'🦊', n:'狐狐', p:160}, {id:'chick', e:'🐥', n:'啾啾', p:200},
+  {id:'tiger', e:'🐯', n:'虎虎', p:260}, {id:'unicorn', e:'🦄', n:'独角兽', p:350}, {id:'dragon', e:'🐉', n:'小龙', p:500},
+];
+const TIPS = ['今天想玩什么呀？','连击越多，分数翻倍哦 🔥','单词雨里的金色单词是道具 ✨','星星可以去商店换新伙伴 🛍️','错过的词会更常出现，多练几次就记住啦','每天玩 3 局能领奖励 🎁'];
 
 /* ===== 工具 ===== */
 const $ = s => document.querySelector(s);
-const app = $('#app');
+const app = $('#app'), fx = $('#fx');
 const rand = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
-const KEY = 'word_park_v1';
+const KEY = 'word_park_v2';
 let S = load();
 function load(){
-  const d = {coins:0, theme:'all', best:{rain0:0, rain1:0, memo:0}, level:1, miss:{}};
+  const d = {coins:0, theme:'all', best:{}, level:1, stars:{}, miss:{}, pet:'cat', pets:['cat'], music:false, daily:{d:'', n:0, got:false}};
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r) Object.assign(d, r); } catch(e){}
   return d;
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const petE = () => (PETS.find(p => p.id===S.pet) || PETS[0]).e;
+const petN = () => (PETS.find(p => p.id===S.pet) || PETS[0]).n;
 const pool = () => S.theme==='all' ? ALL : ALL.filter(w => w.t===S.theme);
-function pick(n){
-  // 错过的词出现得更频繁
-  const bag = pool().flatMap(w => Array(1 + Math.min(3, S.miss[w.en] || 0)).fill(w));
+function pick(n, exclude=[]){
+  const bag = pool().filter(w => !exclude.includes(w)).flatMap(w => Array(1 + Math.min(3, S.miss[w.en] || 0)).fill(w));
   const out = [];
   for (const w of shuffle(bag)) { if (!out.includes(w)) out.push(w); if (out.length===n) break; }
   return out;
@@ -200,11 +267,14 @@ function pick(n){
 function addMiss(w){ S.miss[w.en] = (S.miss[w.en] || 0) + 1; save(); }
 function gotIt(w){ if (S.miss[w.en]) { S.miss[w.en]--; if (!S.miss[w.en]) delete S.miss[w.en]; save(); } }
 const byEn = en => ALL.find(w => w.en===en);
+function daily(){ if (S.daily.d !== today()) S.daily = {d:today(), n:0, got:false}; return S.daily; }
+function gameDone(){ daily().n++; save(); }
 
+/* ===== 声音 ===== */
 function speak(t){
   try {
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'en-US'; u.rate = .85;
+    u.lang = 'en-US'; u.rate = .9;
     const v = speechSynthesis.getVoices().find(v => /en[-_]US/i.test(v.lang));
     if (v) u.voice = v;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -212,98 +282,179 @@ function speak(t){
 }
 try { speechSynthesis.getVoices(); } catch(e){}
 let AC;
-function tone(fs, type='sine'){
+function ac(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state==='suspended') AC.resume(); return AC; }
+function note(f, dur=.22, type='sine', vol=.16, delay=0){
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const t = AC.currentTime;
-    fs.forEach((f,i) => {
-      const o = AC.createOscillator(), g = AC.createGain(), s = t + i*.08;
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.16, s+.02); g.gain.exponentialRampToValueAtTime(.0001, s+.22);
-      o.connect(g).connect(AC.destination); o.start(s); o.stop(s+.25);
-    });
+    const c = ac(), s = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(vol, s+.015); g.gain.exponentialRampToValueAtTime(.0001, s+dur);
+    o.connect(g).connect(c.destination); o.start(s); o.stop(s+dur+.02);
   } catch(e){}
 }
-const SND = {ok:()=>tone([660,990]), bad:()=>tone([300,200],'triangle'), pop:()=>tone([880,1320]), win:()=>tone([523,659,784,1046]), hit:()=>tone([180,120],'square')};
+const seq = (fs, type, gap=.08, vol) => fs.forEach((f,i) => note(f, .22, type, vol, i*gap));
+const SND = {
+  ok: () => seq([660,990]), bad: () => seq([300,200],'triangle'), pop: n => seq([700+n*60, 1050+n*80]),
+  win: () => seq([523,659,784,1046,1318],'triangle',.1,.14), hit: () => seq([200,110],'square',.06,.08),
+  coin: () => seq([988,1319],'square',.07,.05), flip: () => note(520,.08,'triangle',.08), power: () => seq([523,784,1046,1568],'sine',.06),
+};
+/* 背景音乐：一段可爱的小循环 */
+const MEL = [72,76,79,76, 77,81,79,0, 76,79,84,79, 81,77,76,0, 74,77,81,77, 76,79,72,0, 74,76,77,74, 72,0,72,0];
+const BASS = [48,53,52,55];
+let bgmT = null, bgmI = 0;
+const mf = m => 440 * Math.pow(2, (m-69)/12);
+function bgmOn(){
+  if (bgmT) return;
+  bgmT = setInterval(() => {
+    const m = MEL[bgmI % MEL.length];
+    if (m) note(mf(m), .2, 'triangle', .045);
+    if (bgmI % 8 === 0) note(mf(BASS[(bgmI/8) % 4]), .7, 'sine', .05);
+    bgmI++;
+  }, 230);
+}
+function bgmOff(){ clearInterval(bgmT); bgmT = null; }
+function toggleMusic(){ S.music = !S.music; save(); S.music ? bgmOn() : bgmOff(); const b = $('#mus'); if (b) b.textContent = S.music ? '🎵' : '🔇'; }
+document.addEventListener('pointerdown', () => { if (S.music) bgmOn(); }, {once:true});
+
+/* ===== 特效 ===== */
+function burst(x, y, emo=['✨','⭐','💖'], n=12, spread=110){
+  for (let i=0;i<n;i++){
+    const p = document.createElement('span'); p.className = 'pt'; p.textContent = rand(emo);
+    const a = Math.random()*Math.PI*2, r = spread*(.5+Math.random()*.7);
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.setProperty('--dx', Math.cos(a)*r + 'px'); p.style.setProperty('--dy', Math.sin(a)*r - 30 + 'px');
+    p.style.setProperty('--r', (Math.random()*360-180) + 'deg');
+    p.style.fontSize = (14 + Math.random()*16) + 'px';
+    fx.appendChild(p); setTimeout(() => p.remove(), 950);
+  }
+}
+const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
+function burstAt(el, emo, n, spread){ if (el) { const [x,y] = center(el); burst(x, y, emo, n, spread); } }
+function confetti(){ for (let k=0;k<4;k++) setTimeout(() => burst(innerWidth*(.2+.6*Math.random()), innerHeight*.3, ['🎉','✨','⭐','💖','🌸','🎊'], 16, 180), k*180); }
+function bigText(t, color){ const d = document.createElement('div'); d.className = 'bigtxt'; d.textContent = t; if (color) d.style.webkitTextStroke = `2px ${color}`; fx.appendChild(d); setTimeout(() => d.remove(), 1150); }
+function shake(){ app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake'); }
+function bgDeco(){
+  const e = ['☁️','⭐','🫧','🌸','✨','🍬'];
+  $('#bg').innerHTML = Array.from({length:12}, (_,i) => `<span style="left:${Math.random()*95}%;font-size:${18+Math.random()*22}px;animation-duration:${18+Math.random()*20}s;animation-delay:-${Math.random()*30}s">${rand(e)}</span>`).join('');
+}
 
 function overlay(html){ const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="ovc">${html}</div>`; app.appendChild(o); return o; }
-function closeOv(){ document.querySelectorAll('.ov').forEach(o => o.remove()); }
-function wordChips(ws){ return `<div class="wl">${ws.map(w => `<button onclick="speak('${esc(w.en).replace(/'/g,'')}')">🔊 ${esc(w.en)} · ${esc(w.cn)}</button>`).join('')}</div>`; }
+function closeOv(){ document.querySelectorAll('.ov,.sheet').forEach(o => o.remove()); }
+function wordChips(ws){ return `<div class="wl">${ws.map(w => `<button data-en="${esc(w.en)}" onclick="speak(this.dataset.en)">🔊 ${esc(w.en)} · ${esc(w.cn)}</button>`).join('')}</div>`; }
+const starStr = n => `<div class="stars">${[1,2,3].map(i => `<span>${i<=n?'⭐':'☆'}</span>`).join('')}</div>`;
+function addCoins(n){ S.coins += n; save(); setTimeout(SND.coin, 500); }
 
 /* ===== 首页 ===== */
-function stopAll(){ if (G) { G.run = false; G = null; } if (M) { clearInterval(M.timer); M = null; } B = null; closeOv(); }
+function stopAll(){ if (G) { G.run = false; G = null; } if (M) { clearInterval(M.timer); M = null; } if (B) { clearTimeout(B.tt); B = null; } closeOv(); }
 function home(){
   stopAll();
-  const missN = Object.keys(S.miss).length;
-  const lv = Math.min(S.level, 10);
+  const missN = Object.keys(S.miss).length, lv = Math.min(S.level, 10), dl = daily();
+  const best = Math.max(S.best.rain0 || 0, S.best.rain1 || 0);
   app.innerHTML = `<div class="pad">
-    <div class="top"><span class="logo">🎪 单词游乐园</span><span class="chip">⭐ ${S.coins}</span></div>
-    <div class="welcome"><div class="cat">🐱</div><div class="bubble">今天想玩什么呀？<br>边玩边记，背单词一点都不累～</div></div>
+    <div class="top"><span class="logo">🎪 单词游乐园</span><button class="icon" id="mus" onclick="toggleMusic()">${S.music ? '🎵' : '🔇'}</button><span class="chip coin">⭐ ${S.coins}</span></div>
+    <div class="welcome"><div class="pet" onclick="petPoke(this)">${petE()}</div><div class="bubble"><b>${petN()}：</b>${rand(TIPS)}</div></div>
+    <div class="task"><span style="font-size:32px">🎁</span><div class="tx"><small>每日任务：玩 3 局游戏（${Math.min(dl.n,3)}/3）</small><div class="tbar"><i style="width:${Math.min(100, dl.n/3*100)}%"></i></div></div>
+      ${dl.got ? '<span class="chip">已领取 ✓</span>' : dl.n >= 3 ? '<button class="btn yellow sm" onclick="claim(this)">领 +30⭐</button>' : '<span class="chip">+30⭐</span>'}</div>
     <div class="themes">${[{id:'all',name:'全部',icon:'🌈'}, ...THEMES].map(t => `<button class="chip ${S.theme===t.id?'on':''}" onclick="S.theme='${t.id}';save();home()">${t.icon} ${t.name}</button>`).join('')}</div>
     <div class="games">
-      <button class="game" onclick="rainMenu()"><span class="ic" style="background:var(--blue-l)">🌧️</span><span><b>单词雨</b><small>单词从天上掉下来，打字拼对就消掉</small><small class="best">最高分 ${Math.max(S.best.rain0, S.best.rain1)}</small></span></button>
-      <button class="game" onclick="memo()"><span class="ic" style="background:var(--purple-l)">🃏</span><span><b>翻牌配对</b><small>翻开卡片，把英文和中文配成一对</small><small class="best">${S.best.memo ? `最快 ${S.best.memo} 秒` : '还没玩过'}</small></span></button>
-      <button class="game" onclick="advMap()"><span class="ic" style="background:var(--mint-l)">⚔️</span><span><b>闯关冒险</b><small>答对题，喵喵骑士就打怪兽一下</small><small class="best">${S.level>10 ? '全部通关 👑' : `打到第 ${lv} 关 ${MONSTERS[lv-1][0]}`}</small></span></button>
+      <button class="game" onclick="rainMenu()"><span class="ic" style="background:linear-gradient(135deg,#d6ecff,#bfe0ff)">🌧️</span><span><b>单词雨</b><small>打字消掉掉下来的单词，抢金色道具！</small><small class="best">🏆 最高分 ${best}</small></span></button>
+      <button class="game" onclick="memoMenu()"><span class="ic" style="background:linear-gradient(135deg,#efe6ff,#dccfff)">🃏</span><span><b>翻牌配对</b><small>考考记忆力，英文中文配成对</small><small class="best">${S.best.memo6 ? `⏱ 普通最快 ${S.best.memo6} 秒` : '还没玩过，试试看'}</small></span></button>
+      <button class="game" onclick="advMap()"><span class="ic" style="background:linear-gradient(135deg,#d8f7ec,#bff0de)">⚔️</span><span><b>闯关冒险</b><small>和${petN()}一起答题打怪兽</small><small class="best">${S.level>10 ? '全部通关 👑' : `🗺️ 第 ${lv} 关 ${MONSTERS[lv-1][0]}`}</small></span></button>
     </div>
-    <button class="btn ghost missbtn" onclick="missBook()">📖 错词本${missN ? ` · ${missN} 个` : ''}</button>
+    <div class="row2"><button class="btn purple" onclick="shopOpen()">🛍️ 伙伴商店</button><button class="btn ghost" onclick="missBook()">📖 错词本${missN ? ` ${missN}` : ''}</button></div>
   </div>`;
+}
+function petPoke(el){ el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; burstAt(el, ['💖','✨'], 8, 70); note(880,.15,'sine',.1); note(1175,.15,'sine',.1,.08); }
+function claim(btn){ const dl = daily(); if (dl.got || dl.n < 3) return; dl.got = true; S.coins += 30; save(); burstAt(btn, ['⭐','✨','🪙'], 18, 140); SND.win(); setTimeout(home, 700); }
+
+function shopOpen(){
+  closeOv();
+  const s = document.createElement('div'); s.className = 'sheet';
+  s.innerHTML = `<div class="in"><h2>🛍️ 伙伴商店 <span class="chip coin">⭐ ${S.coins}</span></h2>
+    <p style="color:var(--mute);font-size:13px;margin:-4px 0 12px">玩游戏赚星星，换一个新伙伴陪你闯关～</p>
+    <div class="shop">${PETS.map(p => {
+      const own = S.pets.includes(p.id), on = S.pet===p.id;
+      return `<button class="pcard ${on?'on':own?'own':'lock'}" onclick="buyPet('${p.id}',this)"><span class="e">${p.e}</span><b>${p.n}</b><span class="tag">${on ? '使用中' : own ? '换上' : '⭐ ' + p.p}</span></button>`;
+    }).join('')}</div>
+    <button class="btn ghost" style="margin-top:16px" onclick="closeOv();home()">关闭</button></div>`;
+  s.onclick = e => { if (e.target===s) { closeOv(); home(); } };
+  app.appendChild(s);
+}
+function buyPet(id, el){
+  const p = PETS.find(x => x.id===id);
+  if (!S.pets.includes(id)) {
+    if (S.coins < p.p) { el.classList.add('bad'); shake(); SND.bad(); bigText(`还差 ${p.p - S.coins} ⭐`, '#a294b0'); return; }
+    S.coins -= p.p; S.pets.push(id); burstAt(el, ['🎉','✨','💖'], 20, 140); SND.win(); bigText(`${p.n} 来啦！`);
+  } else SND.ok();
+  S.pet = id; save();
+  setTimeout(shopOpen, 400);
 }
 
 function missBook(){
+  closeOv();
   const ws = Object.entries(S.miss).sort((a,b) => b[1]-a[1]).map(([en,n]) => ({...byEn(en), n})).filter(w => w.en);
   const s = document.createElement('div'); s.className = 'sheet';
-  s.innerHTML = `<div class="in"><h2>📖 错词本 <button class="icon" onclick="this.closest('.sheet').remove()">✕</button></h2>
+  s.innerHTML = `<div class="in"><h2>📖 错词本 <button class="icon" onclick="closeOv()">✕</button></h2>
     ${ws.length ? ws.map(w => `<button class="wrow" data-en="${esc(w.en)}" onclick="speak(this.dataset.en)"><span>🔊</span><span class="w">${esc(w.en)}<small>${esc(w.cn)}</small></span><span class="n">错 ${w.n} 次</span></button>`).join('')
       + '<p style="color:var(--mute);font-size:13px;text-align:center">错过的词在游戏里会更常出现，答对就会慢慢减少～</p>'
       : '<div class="empty">🎉 还没有错词，太厉害了！</div>'}</div>`;
-  s.onclick = e => { if (e.target===s) s.remove(); };
+  s.onclick = e => { if (e.target===s) closeOv(); };
   app.appendChild(s);
 }
 
 /* ===== 游戏一：单词雨 ===== */
 let G = null, rainHard = 0;
+function pickMode(el, i){ el.parentNode.querySelectorAll('.mode').forEach((m,j) => m.classList.toggle('on', j===i)); SND.flip(); }
 function rainMenu(){
   stopAll();
-  app.innerHTML = `<div class="rain"><div class="gtop"><button class="icon" onclick="home()">✕</button><b>🌧️ 单词雨</b></div><div class="sky"></div></div>`;
-  overlay(`<div class="big">🌧️</div><h2>单词雨</h2><p>单词会从天上掉下来，<br>在下面的框里打出英文就能消掉它！</p>
+  app.innerHTML = `<div class="rain"><div class="gtop"><button class="icon" onclick="home()">✕</button><b>🌧️ 单词雨</b></div><div class="sky"><div class="ground">🌷🌼🌷🌸🌼🌷🌸🌼🌷🌸</div></div></div>`;
+  overlay(`<div class="big">🌧️</div><h2>单词雨</h2><p>在下面的框里打出英文就能消掉单词。<br>连击越多分数越高，金色单词是道具！</p>
     <div class="modes">
-      <button class="mode ${rainHard?'':'on'}" onclick="rainHard=0;this.parentNode.querySelectorAll('.mode').forEach((m,i)=>m.classList.toggle('on',i===0))"><b>🐣 简单</b><small>看着英文打字，熟悉拼写</small></button>
-      <button class="mode ${rainHard?'on':''}" onclick="rainHard=1;this.parentNode.querySelectorAll('.mode').forEach((m,i)=>m.classList.toggle('on',i===1))"><b>🔥 挑战</b><small>只给中文和首字母，自己拼</small></button>
+      <button class="mode ${rainHard?'':'on'}" onclick="rainHard=0;pickMode(this,0)"><span class="e">🐣</span><span><b>简单</b><small>看着英文打字，熟悉拼写</small></span></button>
+      <button class="mode ${rainHard?'on':''}" onclick="rainHard=1;pickMode(this,1)"><span class="e">🔥</span><span><b>挑战</b><small>只给中文和首字母，分数 ×1.5</small></span></button>
     </div>
+    <p style="margin-top:12px">道具：❄️ 冻住全场 · 💥 全部消灭 · ❤️ 加一条命</p>
     <button class="btn" onclick="rainStart()">开始！</button>`);
 }
 function rainStart(){
   stopAll();
   app.innerHTML = `<div class="rain">
-    <div class="gtop"><button class="icon" onclick="home()">✕</button><span id="lives">❤️❤️❤️</span><span class="sp"></span><span class="chip" id="score">0 分</span></div>
-    <div class="sky" id="sky"></div>
+    <div class="gtop"><button class="icon" onclick="home()">✕</button><span id="lives"></span><span class="sp"></span><span class="combo-chip" id="mult">×1</span><span class="chip" id="score">0 分</span></div>
+    <div class="sky" id="sky"><span class="wave" id="wave">第 1 波</span><div class="ground">🌷🌼🌷🌸🌼🌷🌸🌼🌷🌸</div></div>
     <div class="typebar"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="在这里打字…"></div>
   </div>`;
-  G = {hard:rainHard, drops:[], score:0, lives:3, spawn:.3, run:true, last:performance.now(), missed:[], hits:[]};
+  G = {hard:rainHard, drops:[], score:0, lives:3, combo:0, maxCombo:0, hits:0, wave:1, freeze:0, spawn:.4, run:true, last:performance.now(), missed:[], got:[]};
+  drawLives();
   const ti = $('#ti');
   ti.focus();
   $('#sky').onclick = () => ti.focus();
   ti.oninput = rainInput;
+  bigText('开始！');
   requestAnimationFrame(rainTick);
 }
+const mult = () => Math.min(5, 1 + Math.floor(G.combo/3));
+function drawLives(){ $('#lives').textContent = '❤️'.repeat(G.lives) + '🤍'.repeat(Math.max(0, 3 - G.lives)); }
 function dropHTML(d){
   const v = $('#ti') ? $('#ti').value.trim().toLowerCase() : '';
   const n = v && d.w.en.startsWith(v) ? v.length : 0;
   d.el.classList.toggle('hot', n > 0);
-  if (!G.hard) return `<b><i>${esc(d.w.en.slice(0,n))}</i>${esc(d.w.en.slice(n))}</b><small>${esc(d.w.cn)}</small>`;
+  const ic = d.power ? {freeze:'❄️', bomb:'💥', heart:'❤️'}[d.power] : d.w.icon;
+  if (!G.hard) return `<span class="ic">${ic}</span><b><i>${esc(d.w.en.slice(0,n))}</i>${esc(d.w.en.slice(n))}</b><small>${esc(d.w.cn)}</small>`;
   const shown = Math.max(1, n);
-  return `<b>${esc(d.w.cn)}</b><small><i>${esc(d.w.en.slice(0,shown))}</i>${'_'.repeat(d.w.en.length - shown)}</small>`;
+  return `<span class="ic">${ic}</span><b>${esc(d.w.cn)}</b><small><i>${esc(d.w.en.slice(0,shown))}</i>${'_'.repeat(d.w.en.length - shown)}</small>`;
 }
 function spawnDrop(){
   const sky = $('#sky');
-  const used = G.drops.map(d => d.w);
-  const w = pick(8).find(x => !used.includes(x));
+  const w = pick(1, G.drops.map(d => d.w))[0];
   if (!w) return;
   const el = document.createElement('div'); el.className = 'drop';
-  const d = {w, el, y:6, x:0};
+  const d = {w, el, y:4, x:0};
+  if (G.hits >= 3 && Math.random() < .16) {
+    d.power = rand(G.lives < 3 ? ['freeze','bomb','heart'] : ['freeze','bomb']);
+    el.classList.add('special');
+  }
   el.innerHTML = dropHTML(d);
   sky.appendChild(el);
-  d.x = Math.random() * Math.max(0, sky.clientWidth - el.offsetWidth - 8) + 4;
+  d.x = Math.random() * Math.max(0, sky.clientWidth - el.offsetWidth - 16) + 8;
   el.style.transform = `translate(${d.x}px,${d.y}px)`;
   G.drops.push(d);
 }
@@ -311,98 +462,138 @@ function rainTick(now){
   if (!G || !G.run) return;
   const dt = Math.min(.05, (now - G.last) / 1000); G.last = now;
   const sky = $('#sky'); if (!sky) return;
-  G.spawn -= dt;
-  if (G.spawn <= 0 && G.drops.length < 5) { spawnDrop(); G.spawn = Math.max(1.2, 3 - G.score/120); }
-  const v = (G.hard ? 26 : 32) + G.score * .18;
-  for (const d of [...G.drops]) {
-    d.y += v * dt;
-    d.el.style.transform = `translate(${d.x}px,${d.y}px)`;
-    if (d.y > sky.clientHeight - 60) rainMiss(d);
+  if (G.freeze > 0) { G.freeze -= dt; if (G.freeze <= 0) sky.classList.remove('frozen'); }
+  else {
+    G.spawn -= dt;
+    const maxD = Math.min(6, 3 + Math.floor(G.wave/2));
+    if (G.spawn <= 0 && G.drops.length < maxD) { spawnDrop(); G.spawn = Math.max(.9, 2.7 - G.wave*.22); }
+    const v = (G.hard ? 22 : 28) + G.wave * 7;
+    const H = sky.clientHeight;
+    for (const d of [...G.drops]) {
+      d.y += v * dt;
+      d.el.style.transform = `translate(${d.x}px,${d.y}px)`;
+      d.el.classList.toggle('danger', d.y > H * .62);
+      if (d.y > H - 90) rainMiss(d);
+    }
   }
   if (G && G.run) requestAnimationFrame(rainTick);
+}
+function popDrop(d, pts){
+  G.drops = G.drops.filter(x => x!==d);
+  d.el.style.setProperty('--t', `translate(${d.x}px,${d.y}px)`);
+  d.el.classList.add('boom'); burstAt(d.el, d.power ? ['⭐','✨','🌟'] : ['✨','💖','⭐','🫧'], d.power ? 18 : 10, 90);
+  setTimeout(() => d.el.remove(), 300);
+  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + pts;
+  p.style.left = (d.x + 20) + 'px'; p.style.top = d.y + 'px'; $('#sky').appendChild(p); setTimeout(() => p.remove(), 800);
 }
 function rainInput(){
   const ti = $('#ti'), v = ti.value.trim().toLowerCase();
   G.drops.forEach(d => d.el.innerHTML = dropHTML(d));
   const hit = G.drops.find(d => d.w.en===v);
   if (hit) {
-    G.drops = G.drops.filter(d => d!==hit);
-    hit.el.classList.add('boom'); setTimeout(() => hit.el.remove(), 300);
-    const pts = 10 + hit.w.en.length + (G.hard ? 5 : 0);
-    G.score += pts; G.hits.push(hit.w); gotIt(hit.w);
-    const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + pts;
-    p.style.left = (hit.x + 20) + 'px'; p.style.top = hit.y + 'px'; $('#sky').appendChild(p); setTimeout(() => p.remove(), 700);
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.hits++;
+    const m = mult(), pts = Math.round((10 + hit.w.en.length) * m * (G.hard ? 1.5 : 1));
+    G.score += pts; G.got.push(hit.w); gotIt(hit.w);
+    popDrop(hit, pts);
+    ti.value = ''; SND.pop(Math.min(G.combo, 8)); speak(hit.w.en);
+    if (hit.power === 'freeze') { G.freeze = 3.5; $('#sky').classList.add('frozen'); bigText('❄️ 冻住啦！', '#3f9ae6'); SND.power(); }
+    if (hit.power === 'bomb') { [...G.drops].forEach(d => { G.score += 5; popDrop(d, 5); }); bigText('💥 全部消灭！'); SND.power(); shake(); }
+    if (hit.power === 'heart') { G.lives = Math.min(3, G.lives + 1); drawLives(); bigText('❤️ +1'); SND.power(); }
+    if (!hit.power && G.combo > 0 && G.combo % 5 === 0) bigText(`${G.combo} 连击！🔥`);
+    if (G.hits % 8 === 0) { G.wave++; $('#wave').textContent = `第 ${G.wave} 波`; setTimeout(() => bigText(`第 ${G.wave} 波 ⚡`, '#7557e6'), 500); }
+    const mc = $('#mult'); mc.textContent = '×' + m; mc.classList.add('bump'); setTimeout(() => mc.classList.remove('bump'), 150);
     $('#score').textContent = G.score + ' 分';
-    ti.value = ''; SND.pop(); speak(hit.w.en);
     G.drops.forEach(d => d.el.innerHTML = dropHTML(d));
   } else if (v && !G.drops.some(d => d.w.en.startsWith(v))) {
-    ti.classList.remove('bad'); void ti.offsetWidth; ti.classList.add('bad');
+    ti.classList.remove('bad'); void ti.offsetWidth; ti.classList.add('bad'); note(200,.1,'triangle',.08);
   } else ti.classList.remove('bad');
 }
 function rainMiss(d){
   G.drops = G.drops.filter(x => x!==d); d.el.remove();
-  G.lives--; G.missed.push(d.w); addMiss(d.w); SND.bad();
-  $('#lives').textContent = '❤️'.repeat(G.lives) + '🤍'.repeat(3 - G.lives);
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = `${d.w.en} = ${d.w.cn}`;
-  $('#sky').appendChild(t); setTimeout(() => t.remove(), 1600);
+  G.lives--; G.combo = 0; G.missed.push(d.w); addMiss(d.w); SND.bad(); shake();
+  $('#mult').textContent = '×1';
+  drawLives();
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = `💧 ${d.w.en} = ${d.w.cn}`;
+  $('#sky').appendChild(t); setTimeout(() => t.remove(), 1800);
   if (G.lives <= 0) rainOver();
 }
 function rainOver(){
   G.run = false;
-  const k = 'rain' + G.hard, nb = G.score > S.best[k];
+  const k = 'rain' + G.hard, nb = G.score > (S.best[k] || 0);
   if (nb) S.best[k] = G.score;
-  const coins = Math.floor(G.score / 10); S.coins += coins; save();
+  const coins = Math.max(1, Math.floor(G.score / 12)); addCoins(coins); gameDone();
   const missed = [...new Set(G.missed)];
   $('#ti').blur();
-  overlay(`<div class="big">${nb ? '🏆' : '☔'}</div><h2>${nb ? '新纪录！' : '游戏结束'}</h2>
-    <div class="stats"><div class="stat"><small>得分</small><b>${G.score}</b></div><div class="stat"><small>消掉</small><b>${G.hits.length}</b></div><div class="stat"><small>星星</small><b>+${coins}</b></div></div>
-    ${missed.length ? `<p>漏掉的词，点一下听发音：</p>${wordChips(missed)}` : ''}
+  if (nb) confetti(); else SND.win();
+  overlay(`<div class="big">${nb ? '🏆' : '☔'}</div><h2>${nb ? '新纪录！' : '雨停啦'}</h2>
+    <div class="stats"><div class="stat"><small>得分</small><b>${G.score}</b></div><div class="stat"><small>最高连击</small><b>${G.maxCombo}</b></div><div class="stat"><small>到达</small><b>第${G.wave}波</b></div></div>
+    <p>获得 <b style="color:#e5a920">⭐ ${coins}</b>${missed.length ? '，漏掉的词点一下听发音：' : '，一个都没漏，太强了！'}</p>
+    ${missed.length ? wordChips(missed) : ''}
     <button class="btn" onclick="rainStart()">再来一局</button><button class="btn ghost" onclick="home()">回首页</button>`);
 }
 
 /* ===== 游戏二：翻牌配对 ===== */
-let M = null;
+let M = null, memoN = 6;
+function memoMenu(){
+  stopAll();
+  app.innerHTML = `<div><div class="gtop"><button class="icon" onclick="home()">✕</button><b>🃏 翻牌配对</b></div></div>`;
+  const best = n => S.best['memo'+n] ? `最快 ${S.best['memo'+n]} 秒` : '还没玩过';
+  overlay(`<div class="big">🃏</div><h2>翻牌配对</h2><p>蓝边是英文，粉边是中文。<br>翻开两张，配成同一个词就消掉！</p>
+    <div class="modes">
+      <button class="mode ${memoN===4?'on':''}" onclick="memoN=4;pickMode(this,0)"><span class="e">🌱</span><span><b>简单 · 4 对</b><small>${best(4)}</small></span></button>
+      <button class="mode ${memoN===6?'on':''}" onclick="memoN=6;pickMode(this,1)"><span class="e">🌷</span><span><b>普通 · 6 对</b><small>${best(6)}</small></span></button>
+      <button class="mode ${memoN===8?'on':''}" onclick="memoN=8;pickMode(this,2)"><span class="e">🌳</span><span><b>困难 · 8 对</b><small>${best(8)}</small></span></button>
+    </div>
+    <button class="btn purple" onclick="memo()">开始！</button>`);
+}
 function memo(){
   stopAll();
-  const ws = pick(6);
-  if (ws.length < 6) { alert('这个主题的词不够，换成全部'); S.theme = 'all'; return memo(); }
+  const n = Math.min(memoN, pool().length), ws = pick(n);
   const cards = shuffle(ws.flatMap((w,i) => [{i, cn:false, s:w.en}, {i, cn:true, s:w.cn}]));
-  M = {ws, cards, open:[], done:0, moves:0, start:Date.now(), lock:false};
+  const cols = n===6 ? 3 : 4;
+  M = {ws, n, cards, open:[], done:0, moves:0, streak:0, start:Date.now(), lock:false};
   app.innerHTML = `<div>
-    <div class="gtop"><button class="icon" onclick="home()">✕</button><b>🃏 翻牌配对</b><span class="sp"></span><span class="chip" id="mt">⏱ 0 秒</span><span class="chip" id="mm">👆 0 步</span></div>
-    <div class="mgrid">${cards.map((c,k) => `<button class="mc" id="c${k}" onclick="flip(${k})"><span class="in"><span class="f back">❓</span><span class="f front ${c.cn?'cn':''}">${esc(c.s)}</span></span></button>`).join('')}</div>
-    <p style="text-align:center;color:var(--mute);font-size:14px;margin:0 16px">蓝色是英文，粉色是中文，找到同一个词的两张牌～</p>
+    <div class="gtop"><button class="icon" onclick="home()">✕</button><b>🃏</b><span class="sp"></span><span class="chip" id="mt">⏱ 0 秒</span><span class="chip" id="mm">👆 0 步</span></div>
+    <div class="mgrid ${cols===4?'c4':''}" style="grid-template-columns:repeat(${cols},1fr)">${cards.map((c,k) => `<button class="mc" id="c${k}" onclick="flip(${k})"><span class="in"><span class="f back">${petE()}</span><span class="f front ${c.cn?'cn':''}">${esc(c.s)}</span></span></button>`).join('')}</div>
+    <p style="text-align:center;color:var(--mute);font-size:14px;margin:0 16px">${M.n + 2} 步内完成可得 ⭐⭐⭐</p>
   </div>`;
   M.timer = setInterval(() => { if (M) $('#mt').textContent = `⏱ ${Math.round((Date.now()-M.start)/1000)} 秒`; }, 1000);
 }
 function flip(k){
   const c = M.cards[k], el = $('#c' + k);
   if (M.lock || c.done || M.open.includes(k)) return;
-  el.classList.add('open');
+  el.classList.add('open'); SND.flip();
   if (!c.cn) speak(c.s);
   M.open.push(k);
   if (M.open.length < 2) return;
   M.moves++; $('#mm').textContent = `👆 ${M.moves} 步`;
   const [a,b] = M.open; M.open = [];
   if (M.cards[a].i === M.cards[b].i) {
-    M.cards[a].done = M.cards[b].done = true;
-    setTimeout(() => { $('#c'+a).classList.add('done'); $('#c'+b).classList.add('done'); SND.ok(); }, 350);
-    if (++M.done === 6) setTimeout(memoWin, 800);
+    M.cards[a].done = M.cards[b].done = true; M.streak++;
+    gotIt(M.ws[M.cards[a].i]);
+    setTimeout(() => {
+      if (!M) return;
+      [a,b].forEach(x => { $('#c'+x).classList.add('done'); burstAt($('#c'+x), ['✨','💖','⭐'], 8, 70); });
+      SND.pop(M.streak);
+      if (M.streak >= 2) bigText(`连对 ×${M.streak}！`);
+    }, 380);
+    if (++M.done === M.n) setTimeout(memoWin, 1000);
   } else {
-    M.lock = true;
-    setTimeout(() => { $('#c'+a).classList.add('bad'); $('#c'+b).classList.add('bad'); SND.bad(); }, 350);
-    setTimeout(() => { [a,b].forEach(x => $('#c'+x).classList.remove('open','bad')); M.lock = false; }, 1100);
+    M.lock = true; M.streak = 0;
+    setTimeout(() => { if (!M) return; $('#c'+a).classList.add('bad'); $('#c'+b).classList.add('bad'); SND.bad(); }, 380);
+    setTimeout(() => { if (!M) return; [a,b].forEach(x => $('#c'+x).classList.remove('open','bad')); M.lock = false; }, 1150);
   }
 }
 function memoWin(){
   clearInterval(M.timer);
-  const sec = Math.round((Date.now()-M.start)/1000), nb = !S.best.memo || sec < S.best.memo;
-  if (nb) S.best.memo = sec;
-  const coins = Math.max(3, 15 - Math.max(0, M.moves - 6)); S.coins += coins; save();
-  SND.win();
-  overlay(`<div class="big">${nb ? '🏆' : '🎉'}</div><h2>${nb ? '最快纪录！' : '全部配对成功！'}</h2>
+  const sec = Math.round((Date.now()-M.start)/1000), key = 'memo' + M.n, nb = !S.best[key] || sec < S.best[key];
+  if (nb) S.best[key] = sec;
+  const stars = M.moves <= M.n + 2 ? 3 : M.moves <= M.n * 1.7 ? 2 : 1;
+  const coins = M.n * 2 + stars * 3; addCoins(coins); gameDone();
+  confetti(); SND.win();
+  overlay(`<div class="big">${nb ? '🏆' : '🎉'}</div><h2>${nb ? '最快纪录！' : '全部配对成功！'}</h2>${starStr(stars)}
     <div class="stats"><div class="stat"><small>用时</small><b>${sec} 秒</b></div><div class="stat"><small>步数</small><b>${M.moves}</b></div><div class="stat"><small>星星</small><b>+${coins}</b></div></div>
-    <p>这一局的词：</p>${wordChips(M.ws)}
+    <p>这一局的词，点一下听发音：</p>${wordChips(M.ws)}
     <button class="btn purple" onclick="memo()">再来一局</button><button class="btn ghost" onclick="home()">回首页</button>`);
 }
 
@@ -411,32 +602,38 @@ let B = null;
 function advMap(){
   stopAll();
   app.innerHTML = `<div>
-    <div class="gtop"><button class="icon" onclick="home()">✕</button><b>⚔️ 闯关冒险</b><span class="sp"></span><span class="chip">🐱 喵喵骑士</span></div>
-    <div class="map">${MONSTERS.map(([e,n],i) => {
-      const lv = i+1, lock = lv > S.level, clear = lv < S.level, cur = lv===S.level;
-      return `<button class="node ${lock?'lock':''} ${clear?'clear':''} ${cur?'cur':''}" ${lock?'disabled':''} onclick="battle(${lv})">
-        <span class="m">${lock ? '🔒' : e}</span><span><b>第 ${lv} 关 · ${n}</b><small>${clear ? '⭐ 已通关，可以再打' : lock ? '先打败前面的怪兽' : `血量 ${3+lv} · 出发吧！`}</small></span></button>`;
+    <div class="gtop"><button class="icon" onclick="home()">✕</button><b>⚔️ 闯关冒险</b><span class="sp"></span><span class="chip">${petE()} ${petN()}</span></div>
+    <div class="map">${MONSTERS.map(([e,n,boss],i) => {
+      const lv = i+1, lock = lv > S.level, cur = lv===S.level, st = S.stars[lv] || 0;
+      return `<button class="node ${lock?'lock':''} ${cur?'cur':''} ${boss?'boss':''}" ${lock?'disabled':''} onclick="battle(${lv})">
+        <span class="m">${lock ? '🔒' : e}</span><span><b>第 ${lv} 关 · ${n}${boss ? ' 👑' : ''}</b>
+        <small>${lock ? '先打败前面的怪兽' : st ? `<span class="st">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span> 再打一次拿满星` : `${boss ? 'BOSS！' : ''}血量 ${monHp(lv)} · 出发！`}</small></span></button>`;
     }).join('')}</div></div>`;
   const cur = $('.node.cur') || $('.node');
   if (cur) cur.scrollIntoView({block:'center'});
 }
+const monHp = lv => 3 + lv + (MONSTERS[lv-1][2] ? 3 : 0);
+const qTime = lv => lv < 3 ? 0 : Math.max(6, 15 - lv);
 function battle(lv){
   stopAll();
-  const [e,n] = MONSTERS[lv-1];
-  B = {lv, e, n, mhp:3+lv, mmax:3+lv, hhp:5, combo:0, busy:false, seen:[], wrong:[]};
+  const [e,n,boss] = MONSTERS[lv-1];
+  B = {lv, e, n, boss, mhp:monHp(lv), mmax:monHp(lv), hhp:5, combo:0, busy:false, wrong:[]};
   app.innerHTML = `<div class="battle">
-    <div class="gtop"><button class="icon" onclick="advMap()">✕</button><b>第 ${lv} 关</b></div>
-    <div class="arena" id="arena">
-      <div class="fighter hero"><div class="emo" id="he">🐱</div><div class="hearts" id="hh"></div><div class="nm">喵喵骑士</div></div>
-      <div class="fighter mon"><div class="emo" id="me">${e}</div><div class="hpbar"><i id="mh"></i></div><div class="nm">${n}</div></div>
+    <div class="gtop"><button class="icon" onclick="advMap()">✕</button><b>第 ${lv} 关${boss ? ' · BOSS' : ''}</b><span class="sp"></span><span class="combo-chip" id="cb" style="visibility:hidden"></span></div>
+    <div class="arena ${boss?'bossbg':''}" id="arena">
+      <div class="fighter hero"><span class="bob"><span class="emo" id="he">${petE()}</span></span><div class="hearts" id="hh"></div><div class="nm">${petN()}</div></div>
+      <div class="fighter mon ${boss?'boss':''}"><span class="bob"><span class="emo" id="me">${e}</span></span><div class="hpbar"><i id="mh"></i></div><div class="nm">${n}${boss?' 👑':''}</div></div>
     </div>
     <div class="qbox" id="qbox"></div>
   </div>`;
-  drawHp(); nextQ();
+  drawHp();
+  bigText(boss ? 'BOSS 战！' : `第 ${lv} 关`);
+  setTimeout(() => B && nextQ(), 700);
 }
 function drawHp(){
   $('#hh').textContent = '❤️'.repeat(B.hhp) + '🤍'.repeat(5 - B.hhp);
   $('#mh').style.width = (B.mhp / B.mmax * 100) + '%';
+  const cb = $('#cb'); cb.style.visibility = B.combo >= 2 ? 'visible' : 'hidden'; cb.textContent = `🔥 ${B.combo} 连击`;
 }
 function nextQ(){
   const [w] = pick(1);
@@ -445,59 +642,85 @@ function nextQ(){
   const others = shuffle(pool().filter(x => x!==w)).concat(shuffle(ALL.filter(x => x.t!==w.t)));
   const opts = shuffle([w[field], ...[...new Set(others.map(x => x[field]))].filter(s => s!==w[field]).slice(0,3)]);
   B.q = {w, type, opts, ans:w[field]};
-  const head = type==='c2e' ? `<div class="qp">选出英文</div><div class="qw">${esc(w.cn)}</div>`
+  const T = qTime(B.lv);
+  const head = type==='c2e' ? `<div class="qp">选出英文</div><div class="qw">${w.icon} ${esc(w.cn)}</div>`
     : type==='e2c' ? `<div class="qp">这是什么意思？</div><div class="qw"><button class="spk" onclick="speak(B.q.w.en)">🔊</button>${esc(w.en)}</div>`
-    : `<div class="qp">听一听，选出意思</div><div class="qw"><button class="spk" onclick="speak(B.q.w.en)">🔊</button>再听一次</div>`;
-  $('#qbox').innerHTML = head + `<div class="qopts">${opts.map((o,i) => `<button class="qo" onclick="answer(${i},this)">${esc(o)}</button>`).join('')}</div><div class="qinfo" id="qinfo"></div>`;
+    : `<div class="qp">听一听，选出意思 👂</div><div class="qw"><button class="spk" onclick="speak(B.q.w.en)">🔊</button>再听一次</div>`;
+  $('#qbox').innerHTML = (T ? `<div class="tline"><i id="tl"></i></div>` : '') + head
+    + `<div class="qopts">${opts.map((o,i) => `<button class="qo" onclick="answer(${i},this)">${esc(o)}</button>`).join('')}</div><div class="qinfo" id="qinfo"></div>`;
   if (type!=='c2e') speak(w.en);
   B.busy = false;
+  if (T) {
+    const tl = $('#tl'); tl.style.transition = 'none'; tl.style.transform = 'scaleX(1)';
+    requestAnimationFrame(() => requestAnimationFrame(() => { tl.style.transition = `transform ${T}s linear`; tl.style.transform = 'scaleX(0)'; }));
+    B.tt = setTimeout(() => { if (B && !B.busy) answer(-1, null); }, T * 1000);
+  }
 }
-function floatDmg(sel, txt){ const d = document.createElement('div'); d.className = 'dmg'; d.textContent = txt; $(sel).parentNode.appendChild(d); setTimeout(() => d.remove(), 800); }
-function anim(sel, cls){ const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function floatDmg(el, txt){ const d = document.createElement('div'); d.className = 'dmg'; d.textContent = txt; el.closest('.fighter').appendChild(d); setTimeout(() => d.remove(), 900); }
+function anim(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function shoot(fromEl, toEl, emo, cb){
+  const arena = $('#arena'), ar = arena.getBoundingClientRect();
+  const [fx1] = center(fromEl), [tx] = center(toEl);
+  const s = document.createElement('span'); s.className = 'shot'; s.textContent = emo;
+  s.style.left = (fx1 - ar.left - 17) + 'px'; arena.appendChild(s);
+  requestAnimationFrame(() => { s.style.transform = `translateX(${tx - fx1}px) rotate(${tx > fx1 ? 360 : -360}deg)`; });
+  setTimeout(() => { s.remove(); cb(); }, 290);
+}
 function answer(i, btn){
-  if (B.busy) return; B.busy = true;
-  const q = B.q, ok = q.opts[i]===q.ans;
+  if (!B || B.busy) return; B.busy = true; clearTimeout(B.tt);
+  const tl = $('#tl'); if (tl) { const sx = getComputedStyle(tl).transform; tl.style.transition = 'none'; tl.style.transform = sx; }
+  const q = B.q, ok = i >= 0 && q.opts[i]===q.ans;
   document.querySelectorAll('.qo').forEach((b,j) => { if (q.opts[j]===q.ans) b.classList.add('right'); });
+  const he = $('#he'), me = $('#me');
   if (ok) {
     B.combo++; gotIt(q.w);
-    const dmg = B.combo >= 3 ? 2 : 1;
+    const crit = Math.random() < .2, dmg = (B.combo >= 3 ? 2 : 1) * (crit ? 2 : 1);
     B.mhp = Math.max(0, B.mhp - dmg);
-    anim('#he', 'atk-r'); setTimeout(() => { anim('#me', 'hit'); floatDmg('#me', '-' + dmg); SND.hit(); drawHp(); }, 200);
-    if (B.combo >= 3) $('#qinfo').innerHTML = `<span style="color:var(--yellow-d)">🔥 ${B.combo} 连击！伤害翻倍</span>`;
-    SND.ok(); speak(q.w.en);
+    SND.ok(); speak(q.w.en); anim(he, 'atk-r');
+    shoot(he, me, crit ? '🌟' : '💫', () => {
+      if (!B) return;
+      anim(me, 'hit'); floatDmg(me, '-' + dmg); burstAt(me, crit ? ['💥','🌟','✨'] : ['💥','✨'], crit ? 16 : 9, crit ? 110 : 70); SND.hit(); drawHp();
+      if (crit) { bigText('暴击！×2'); shake(); }
+      else if (B.combo === 3) bigText('三连击！伤害翻倍');
+    });
   } else {
-    B.combo = 0; btn.classList.add('wrong'); addMiss(q.w); B.wrong.push(q.w);
+    B.combo = 0; if (btn) btn.classList.add('wrong'); addMiss(q.w); B.wrong.push(q.w);
     B.hhp--;
-    anim('#me', 'atk-l'); setTimeout(() => { anim('#he', 'hit'); floatDmg('#he', '-1'); SND.bad(); drawHp(); }, 200);
-    $('#qinfo').textContent = `${q.w.en} = ${q.w.cn}`;
+    anim(me, 'atk-l');
+    shoot(me, he, '💢', () => { if (!B) return; anim(he, 'hit'); floatDmg(he, '-1'); SND.bad(); shake(); drawHp(); });
+    $('#qinfo').textContent = (i < 0 ? '⏰ 时间到！' : '') + `${q.w.en} = ${q.w.cn}`;
   }
   setTimeout(() => {
     if (!B) return;
     if (B.mhp <= 0) return battleEnd(true);
     if (B.hhp <= 0) return battleEnd(false);
     nextQ();
-  }, ok ? 900 : 1800);
+  }, ok ? 1000 : 1900);
 }
 function battleEnd(win){
   const lv = B.lv, wrong = [...new Set(B.wrong)];
   if (win) {
-    const first = lv===S.level;
+    const first = lv===S.level, stars = B.hhp >= 5 ? 3 : B.hhp >= 3 ? 2 : 1;
     if (first) S.level = lv + 1;
-    const coins = lv * 5; S.coins += coins; save(); SND.win();
-    overlay(`<div class="big">🐱${B.e}</div><h2>打败了${B.n}！</h2><p>${lv===10 ? '你通关了全部 10 关，太厉害了 👑' : first ? `第 ${lv+1} 关解锁啦！` : '又赢了一次～'}</p>
-      <div class="stats"><div class="stat"><small>星星</small><b>+${coins}</b></div><div class="stat"><small>剩余血量</small><b>${'❤️'.repeat(B.hhp)}</b></div></div>
+    S.stars[lv] = Math.max(S.stars[lv] || 0, stars);
+    const coins = lv * 4 + stars * 3 + (B.boss ? 20 : 0); addCoins(coins); gameDone();
+    burstAt($('#me'), ['💥','✨','⭐','💨'], 24, 140); $('#me').style.opacity = 0;
+    confetti(); SND.win();
+    setTimeout(() => overlay(`<div class="big">${petE()}✌️</div><h2>打败了${B.n}！</h2>${starStr(stars)}
+      <p>${lv===10 ? '你通关了全部 10 关，太厉害了 👑' : first ? `第 ${lv+1} 关解锁啦！` : '又赢了一次～'} 获得 <b style="color:#e5a920">⭐ ${coins}</b></p>
       ${wrong.length ? `<p>答错的词：</p>${wordChips(wrong)}` : ''}
       ${lv < 10 ? `<button class="btn mint" onclick="battle(${lv+1})">下一关 ${MONSTERS[lv][0]}</button>` : ''}
-      <button class="btn ghost" onclick="advMap()">回地图</button>`);
+      <button class="btn ghost" onclick="advMap()">回地图</button>`), 500);
   } else {
-    save();
-    overlay(`<div class="big">😿</div><h2>喵喵骑士需要休息</h2><p>${B.n}还剩 ${B.mhp} 滴血，再试一次一定行！</p>
+    gameDone(); save();
+    overlay(`<div class="big">😿</div><h2>${petN()}需要休息一下</h2><p>${B.n}只剩 ${B.mhp} 滴血了，再试一次一定行！</p>
       ${wrong.length ? `<p>答错的词，记一下：</p>${wordChips(wrong)}` : ''}
       <button class="btn mint" onclick="battle(${lv})">再挑战</button><button class="btn ghost" onclick="advMap()">回地图</button>`);
   }
 }
 
 document.addEventListener('visibilitychange', () => { if (G && G.run) G.last = performance.now(); });
+bgDeco();
 home();
 </script>
 </body>
